@@ -1,6 +1,7 @@
 ---
 import "../styles/global.css";
 import PersonalLogo from "../components/PersonalLogo";
+import SiteFooter from "../components/SiteFooter.astro";
 import WebAnalytics from "../components/WebAnalytics.astro";
 
 interface Props {
@@ -14,6 +15,13 @@ const {
   description = "Personal website of Piotr Kazala.",
   home = false,
 } = Astro.props;
+
+const NameTag = home ? "h1" : "span";
+const path = Astro.url.pathname;
+const nav = [
+  { href: "/", label: "Home", active: path === "/" },
+  { href: "/photos/", label: "Photos", active: path.startsWith("/photos") },
+];
 
 const pageTitle = title === "Piotr Kazala" ? title : `${title} | Piotr Kazala`;
 ---
@@ -39,18 +47,42 @@ const pageTitle = title === "Piotr Kazala" ? title : `${title} | Piotr Kazala`;
     class="bg-paper text-ink font-sans antialiased selection:bg-ink selection:text-white"
   >
     <div class="mx-auto w-[min(100%-32px,680px)]">
-      <header class={home ? "pt-6 sm:pt-8" : "pt-14 sm:pt-20"}>
+      <!--
+        One compact bar, identical on every page. The logo and name sit in the
+        same spot everywhere; only the active nav item changes.
+      -->
+      <header class="flex h-16 items-center justify-between pt-6 sm:h-20 sm:pt-8">
         <a
-          class="flex w-fit items-center gap-2 rounded-sm text-[52px] font-medium leading-[52px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/20 focus-visible:ring-offset-4 focus-visible:ring-offset-paper"
+          class="-ml-1 flex items-center gap-2 rounded-md px-1 py-1 text-ink transition-transform duration-150 ease-out active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/20"
           href="/"
           aria-label="Piotr Kazala, home"
         >
-          <PersonalLogo client:load />
-          {!home && <span class="text-ink">Piotr Kazala</span>}
+          <PersonalLogo className="h-[34px] w-[18px]" client:load />
+          <NameTag class="m-0 text-[17px] font-medium tracking-[-0.01em]">Piotr Kazala</NameTag>
         </a>
+        <nav class="-mr-2.5 flex items-center gap-0.5 text-sm" aria-label="Primary">
+          {
+            nav.map((item) => (
+              <a
+                class:list={[
+                  "rounded-full px-2.5 py-1.5 transition-[color,background-color,transform] duration-150 ease-out active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/20",
+                  item.active
+                    ? "bg-ink/[0.05] text-ink"
+                    : "text-muted hover:text-ink",
+                ]}
+                href={item.href}
+                aria-current={item.active ? "page" : undefined}
+              >
+                {item.label}
+              </a>
+            ))
+          }
+        </nav>
       </header>
 
       <slot />
+
+      <SiteFooter />
     </div>
     <WebAnalytics />
   </body>

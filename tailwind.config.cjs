@@ -16,6 +16,10 @@ module.exports = {
           ...defaultTheme.fontFamily.sans,
         ],
       },
+      transitionTimingFunction: {
+        // Strong ease-out for UI feedback (Emil Kowalski's curve).
+        out: "cubic-bezier(0.23, 1, 0.32, 1)",
+      },
       colors: {
         paper: "#fbfbfa",
         ink: "#171717",

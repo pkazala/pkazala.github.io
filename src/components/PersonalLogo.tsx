@@ -1,7 +1,11 @@
 import { LiquidMetal } from "@paper-design/shaders-react";
 import { useEffect, useRef, useState } from "react";
 
-export default function PersonalLogo() {
+export default function PersonalLogo({
+  className = "h-[52px] w-[28px]",
+}: {
+  className?: string;
+}) {
   const root = useRef<HTMLSpanElement>(null);
   const [canRender, setCanRender] = useState(false);
   const [shouldAnimate, setShouldAnimate] = useState(true);
@@ -36,7 +40,7 @@ export default function PersonalLogo() {
   return (
     <span
       ref={root}
-      className="relative block h-[52px] w-[28px] shrink-0"
+      className={`relative block shrink-0 ${className}`}
       aria-hidden="true"
     >
       <img

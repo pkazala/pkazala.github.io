@@ -43,22 +43,17 @@ const photoPreviews = photoSections.map((section) => ({
   description="Personal website of Piotr Kazala."
 >
   <main class="overflow-x-clip">
-    <section id="about" class="pt-14 sm:pt-20" aria-labelledby="intro-title">
-      <h1 id="intro-title" class="text-[52px] font-medium leading-[52px]">
-        Piotr Kazala
-      </h1>
-      <div class="mt-6">
-        <NowStatement />
-      </div>
+    <section id="about" class="pt-16 sm:pt-24" aria-label="About">
+      <NowStatement />
     </section>
 
     <EuropeGlobe />
 
-    <div class="space-y-16 pb-14 pt-12 sm:space-y-20 sm:pb-20 sm:pt-16">
+    <div class="space-y-14 pt-4 sm:space-y-16 sm:pt-6">
       {
         showBlog && (
       <section
-        class="grid gap-5 sm:grid-cols-[144px_1fr]"
+        class="grid gap-4 sm:grid-cols-[144px_1fr] sm:gap-6"
         aria-labelledby="writing-title"
       >
         <div>
@@ -100,21 +95,21 @@ const photoPreviews = photoSections.map((section) => ({
 
       <section
         id="photos"
-        class="grid gap-5 sm:grid-cols-[144px_1fr]"
+        class="grid gap-4 sm:grid-cols-[144px_1fr] sm:gap-6"
         aria-labelledby="photos-title"
       >
         <div>
-          <h2 id="photos-title" class="text-sm font-medium text-muted">
+          <h2 id="photos-title" class="text-sm font-medium leading-6 text-muted">
             Photos
           </h2>
           <a
-            class="mt-2 inline-block text-sm text-muted underline underline-offset-4"
+            class="mt-1 inline-block text-sm text-muted underline decoration-ink/20 underline-offset-4 transition-colors duration-150 hover:text-ink hover:decoration-ink/40"
             href="/photos/"
           >
             All photos
           </a>
         </div>
-        <div class="grid grid-cols-3 gap-2.5">
+        <div class="grid grid-cols-3 gap-3">
           {
             photoPreviews.map((preview) => (
               <a
@@ -153,66 +148,6 @@ const photoPreviews = photoSections.map((section) => ({
         </div>
       </section>
 
-      <section
-        id="contact"
-        class="grid gap-5 sm:grid-cols-[144px_1fr]"
-        aria-labelledby="contact-title"
-      >
-        <h2 id="contact-title" class="text-sm font-medium text-muted">
-          Elsewhere
-        </h2>
-        <div class="flex flex-wrap gap-2">
-          <a
-            class="inline-flex h-8 items-center gap-2 rounded-full border border-ink/10 bg-white/60 px-3 text-sm font-medium text-zinc-700 transition-[background-color,border-color,transform] duration-150 ease-out hover:border-ink/20 hover:bg-white active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/20 focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
-            href="https://x.com/piotr_ordered"
-          >
-            <svg
-              class="size-4"
-              viewBox="0 0 24 24"
-              fill="currentColor"
-              aria-hidden="true"
-            >
-              <path
-                d="M18.9 2H22l-6.77 7.74L23.2 22h-6.24l-4.89-6.39L6.48 22H3.36l7.24-8.28L2.96 2H9.36l4.42 5.84L18.9 2Zm-1.1 17.84h1.72L8.42 4.05H6.57L17.8 19.84Z"
-              ></path>
-            </svg>
-            Twitter
-          </a>
-          <a
-            class="inline-flex h-8 items-center gap-2 rounded-full border border-ink/10 bg-white/60 px-3 text-sm font-medium text-zinc-700 transition-[background-color,border-color,transform] duration-150 ease-out hover:border-ink/20 hover:bg-white active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/20 focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
-            href="https://www.linkedin.com/in/piotrkazala/"
-          >
-            <svg
-              class="size-4"
-              viewBox="0 0 24 24"
-              fill="currentColor"
-              aria-hidden="true"
-            >
-              <path
-                d="M6.5 8.25H3V21h3.5V8.25ZM4.75 3A2.04 2.04 0 1 0 4.75 7.08 2.04 2.04 0 0 0 4.75 3ZM21 13.69c0-3.84-2.05-5.63-4.79-5.63a4.15 4.15 0 0 0-3.76 2.07V8.25H9V21h3.5v-6.31c0-1.66.32-3.27 2.38-3.27 2.03 0 2.06 1.9 2.06 3.38V21H21v-7.31Z"
-              ></path>
-            </svg>
-            LinkedIn
-          </a>
-          <a
-            class="inline-flex h-8 items-center gap-2 rounded-full border border-ink/10 bg-white/60 px-3 text-sm font-medium text-zinc-700 transition-[background-color,border-color,transform] duration-150 ease-out hover:border-ink/20 hover:bg-white active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/20 focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
-            href="https://github.com/pkazala"
-          >
-            <svg
-              class="size-4"
-              viewBox="0 0 24 24"
-              fill="currentColor"
-              aria-hidden="true"
-            >
-              <path
-                fill-rule="evenodd"
-                d="M12 2C6.477 2 2 6.486 2 12.021c0 4.428 2.865 8.184 6.839 9.504.5.092.682-.217.682-.483 0-.237-.009-.867-.014-1.702-2.782.605-3.369-1.344-3.369-1.344-.455-1.158-1.11-1.466-1.11-1.466-.908-.621.069-.608.069-.608 1.003.071 1.531 1.033 1.531 1.033.892 1.53 2.341 1.088 2.91.832.091-.647.349-1.088.635-1.338-2.221-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.987 1.029-2.688-.103-.254-.446-1.272.098-2.65 0 0 .84-.269 2.75 1.027A9.564 9.564 0 0 1 12 6.84a9.55 9.55 0 0 1 2.504.337c1.909-1.296 2.748-1.027 2.748-1.027.545 1.378.202 2.396.1 2.65.64.701 1.028 1.595 1.028 2.688 0 3.848-2.337 4.695-4.566 4.943.359.31.679.923.679 1.86 0 1.343-.012 2.426-.012 2.755 0 .268.18.58.688.482A10.023 10.023 0 0 0 22 12.021C22 6.486 17.523 2 12 2Z"
-                clip-rule="evenodd"></path>
-            </svg>
-            GitHub
-          </a>
-        </div>
-      </section>
     </div>
   </main>
 </Layout>
