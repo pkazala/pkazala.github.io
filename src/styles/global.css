@@ -2,7 +2,32 @@
 @tailwind components;
 @tailwind utilities;
 
+html {
+  /* Reserve the scrollbar's space on every page, so short and long pages
+     put the header (and everything else) in exactly the same place. */
+  scrollbar-gutter: stable;
+}
+
 body {
   margin: 0;
   min-width: 320px;
+  overflow-x: clip;
+}
+
+h1,
+h2 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }

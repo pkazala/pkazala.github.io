@@ -15,6 +15,8 @@ const {
   home = false,
 } = Astro.props;
 
+const NameTag = home ? "h1" : "span";
+
 const pageTitle = title === "Piotr Kazala" ? title : `${title} | Piotr Kazala`;
 ---
 
@@ -38,15 +40,21 @@ const pageTitle = title === "Piotr Kazala" ? title : `${title} | Piotr Kazala`;
   <body
     class="bg-paper text-ink font-sans antialiased selection:bg-ink selection:text-white"
   >
-    <div class="mx-auto w-[min(100%-32px,680px)]">
-      <header class={home ? "pt-6 sm:pt-8" : "pt-14 sm:pt-20"}>
+    <div class="mx-auto w-[min(100%-40px,720px)]">
+      <!--
+        One masthead, identical on every page, so the logo and name never move.
+        Only the tag changes: h1 on the homepage, where the name is the title.
+      -->
+      <header class="pt-20 sm:pt-32">
         <a
-          class="flex w-fit items-center gap-2 rounded-sm text-[52px] font-medium leading-[52px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/20 focus-visible:ring-offset-4 focus-visible:ring-offset-paper"
+          class="-ml-0.5 flex w-fit items-center gap-3 rounded-md text-ink transition-transform duration-150 ease-out active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/20 focus-visible:ring-offset-4 focus-visible:ring-offset-paper"
           href="/"
           aria-label="Piotr Kazala, home"
         >
-          <PersonalLogo client:load />
-          {!home && <span class="text-ink">Piotr Kazala</span>}
+          <PersonalLogo className="h-[44px] w-[24px]" client:load />
+          <NameTag class="m-0 text-[38px] font-medium leading-[44px] tracking-[-0.025em] sm:text-[44px]">
+            Piotr Kazala
+          </NameTag>
         </a>
       </header>
 

@@ -43,22 +43,17 @@ const photoPreviews = photoSections.map((section) => ({
   description="Personal website of Piotr Kazala."
 >
   <main class="overflow-x-clip">
-    <section id="about" class="pt-14 sm:pt-20" aria-labelledby="intro-title">
-      <h1 id="intro-title" class="text-[52px] font-medium leading-[52px]">
-        Piotr Kazala
-      </h1>
-      <div class="mt-6">
-        <NowStatement />
-      </div>
+    <section id="about" class="mt-10 sm:mt-14" aria-label="About">
+      <NowStatement />
     </section>
 
     <EuropeGlobe />
 
-    <div class="space-y-16 pb-14 pt-12 sm:space-y-20 sm:pb-20 sm:pt-16">
+    <div class="space-y-16 pb-24 pt-6 sm:space-y-20 sm:pb-32 sm:pt-8">
       {
         showBlog && (
       <section
-        class="grid gap-5 sm:grid-cols-[144px_1fr]"
+        class="grid gap-4 border-t border-ink/[0.08] pt-6 sm:grid-cols-[160px_1fr] sm:gap-8"
         aria-labelledby="writing-title"
       >
         <div>
@@ -100,21 +95,22 @@ const photoPreviews = photoSections.map((section) => ({
 
       <section
         id="photos"
-        class="grid gap-5 sm:grid-cols-[144px_1fr]"
+        class="grid gap-4 border-t border-ink/[0.08] pt-6 sm:grid-cols-[160px_1fr] sm:gap-8"
         aria-labelledby="photos-title"
       >
         <div>
-          <h2 id="photos-title" class="text-sm font-medium text-muted">
+          <h2 id="photos-title" class="text-sm font-medium leading-6 text-ink">
             Photos
           </h2>
           <a
-            class="mt-2 inline-block text-sm text-muted underline underline-offset-4"
+            class="group/all mt-1 inline-flex items-center gap-1 text-sm text-muted transition-colors duration-150 hover:text-ink"
             href="/photos/"
           >
             All photos
+            <span class="transition-transform duration-150 ease-out group-hover/all:translate-x-0.5" aria-hidden="true">→</span>
           </a>
         </div>
-        <div class="grid grid-cols-3 gap-2.5">
+        <div class="grid grid-cols-3 gap-3 sm:gap-4">
           {
             photoPreviews.map((preview) => (
               <a
@@ -144,7 +140,7 @@ const photoPreviews = photoSections.map((section) => ({
                     />
                   </picture>
                 </div>
-                <span class="mt-2 block text-sm text-zinc-700">
+                <span class="mt-2.5 block text-sm leading-5 text-muted transition-colors duration-150 group-hover:text-ink">
                   {preview.title}
                 </span>
               </a>
@@ -155,15 +151,15 @@ const photoPreviews = photoSections.map((section) => ({
 
       <section
         id="contact"
-        class="grid gap-5 sm:grid-cols-[144px_1fr]"
+        class="grid gap-4 border-t border-ink/[0.08] pt-6 sm:grid-cols-[160px_1fr] sm:gap-8"
         aria-labelledby="contact-title"
       >
-        <h2 id="contact-title" class="text-sm font-medium text-muted">
+        <h2 id="contact-title" class="text-sm font-medium leading-6 text-ink">
           Elsewhere
         </h2>
-        <div class="flex flex-wrap gap-2">
+        <div class="flex flex-wrap gap-x-6 gap-y-2">
           <a
-            class="inline-flex h-8 items-center gap-2 rounded-full border border-ink/10 bg-white/60 px-3 text-sm font-medium text-zinc-700 transition-[background-color,border-color,transform] duration-150 ease-out hover:border-ink/20 hover:bg-white active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/20 focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
+            class="inline-flex h-6 items-center gap-2 rounded-sm text-sm text-muted transition-colors duration-150 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/20 focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
             href="https://x.com/piotr_ordered"
           >
             <svg
@@ -179,7 +175,7 @@ const photoPreviews = photoSections.map((section) => ({
             Twitter
           </a>
           <a
-            class="inline-flex h-8 items-center gap-2 rounded-full border border-ink/10 bg-white/60 px-3 text-sm font-medium text-zinc-700 transition-[background-color,border-color,transform] duration-150 ease-out hover:border-ink/20 hover:bg-white active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/20 focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
+            class="inline-flex h-6 items-center gap-2 rounded-sm text-sm text-muted transition-colors duration-150 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/20 focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
             href="https://www.linkedin.com/in/piotrkazala/"
           >
             <svg
@@ -195,7 +191,7 @@ const photoPreviews = photoSections.map((section) => ({
             LinkedIn
           </a>
           <a
-            class="inline-flex h-8 items-center gap-2 rounded-full border border-ink/10 bg-white/60 px-3 text-sm font-medium text-zinc-700 transition-[background-color,border-color,transform] duration-150 ease-out hover:border-ink/20 hover:bg-white active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/20 focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
+            class="inline-flex h-6 items-center gap-2 rounded-sm text-sm text-muted transition-colors duration-150 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/20 focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
             href="https://github.com/pkazala"
           >
             <svg
