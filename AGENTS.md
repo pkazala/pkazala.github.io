@@ -7,7 +7,7 @@ The active app is intentionally small and minimal:
 
 - `src/pages/index.astro` is the homepage.
 - `src/layouts/Layout.astro` owns global metadata, nav, footer, and the centered page shell.
-- `src/pages/blog/index.astro` and `src/pages/blog/[slug].astro` render the markdown blog.
+- `src/pages/_blog/index.astro` and `src/pages/_blog/[slug].astro` render the markdown blog. The blog is currently hidden: the `_` prefix stops Astro building it and `showBlog` in `src/pages/index.astro` hides the homepage Writing section. Rename the folder back to `blog` and set `showBlog = true` to restore it.
 - `src/content/blog/*.md` contains blog posts.
 - `src/content/config.ts` defines the blog frontmatter schema.
 - `src/components/EuropeGlobe.astro` mounts the globe canvas.

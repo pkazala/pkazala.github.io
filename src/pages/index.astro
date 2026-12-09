@@ -6,6 +6,11 @@ import { photoSources, type PhotoCategory } from "../data/photos";
 import Layout from "../layouts/Layout.astro";
 import { optimizePhotoSources } from "../lib/photo-images";
 
+// The blog is hidden while it only has the placeholder post. Its pages live in
+// src/pages/_blog (the underscore stops Astro from building them). To bring it
+// back: rename that folder to src/pages/blog and set showBlog to true.
+const showBlog = false;
+
 const posts = (await getCollection("blog"))
   .filter((post) => !post.data.draft || !import.meta.env.PROD)
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
@@ -50,6 +55,8 @@ const photoPreviews = photoSections.map((section) => ({
     <EuropeGlobe />
 
     <div class="space-y-16 pb-14 pt-12 sm:space-y-20 sm:pb-20 sm:pt-16">
+      {
+        showBlog && (
       <section
         class="grid gap-5 sm:grid-cols-[144px_1fr]"
         aria-labelledby="writing-title"
@@ -88,6 +95,8 @@ const photoPreviews = photoSections.map((section) => ({
           }
         </div>
       </section>
+        )
+      }
 
       <section
         id="photos"
