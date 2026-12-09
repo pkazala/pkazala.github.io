@@ -43,22 +43,17 @@ const photoPreviews = photoSections.map((section) => ({
   description="Personal website of Piotr Kazala."
 >
   <main class="overflow-x-clip">
-    <section id="about" class="pt-14 sm:pt-20" aria-labelledby="intro-title">
-      <h1 id="intro-title" class="text-[52px] font-medium leading-[52px]">
-        Piotr Kazala
-      </h1>
-      <div class="mt-6">
-        <NowStatement />
-      </div>
+    <section id="about" class="mt-8 sm:mt-10" aria-label="About">
+      <NowStatement />
     </section>
 
     <EuropeGlobe />
 
-    <div class="space-y-16 pb-14 pt-12 sm:space-y-20 sm:pb-20 sm:pt-16">
+    <div class="space-y-14 pb-20 pt-4 sm:space-y-16 sm:pb-24 sm:pt-6">
       {
         showBlog && (
       <section
-        class="grid gap-5 sm:grid-cols-[144px_1fr]"
+        class="grid gap-4 sm:grid-cols-[144px_1fr] sm:gap-6"
         aria-labelledby="writing-title"
       >
         <div>
@@ -100,21 +95,21 @@ const photoPreviews = photoSections.map((section) => ({
 
       <section
         id="photos"
-        class="grid gap-5 sm:grid-cols-[144px_1fr]"
+        class="grid gap-4 sm:grid-cols-[144px_1fr] sm:gap-6"
         aria-labelledby="photos-title"
       >
         <div>
-          <h2 id="photos-title" class="text-sm font-medium text-muted">
+          <h2 id="photos-title" class="text-sm font-medium leading-6 text-muted">
             Photos
           </h2>
           <a
-            class="mt-2 inline-block text-sm text-muted underline underline-offset-4"
+            class="mt-1 inline-block text-sm text-muted underline decoration-ink/20 underline-offset-4 transition-colors duration-150 hover:text-ink hover:decoration-ink/40"
             href="/photos/"
           >
             All photos
           </a>
         </div>
-        <div class="grid grid-cols-3 gap-2.5">
+        <div class="grid grid-cols-3 gap-3">
           {
             photoPreviews.map((preview) => (
               <a
@@ -144,7 +139,7 @@ const photoPreviews = photoSections.map((section) => ({
                     />
                   </picture>
                 </div>
-                <span class="mt-2 block text-sm text-zinc-700">
+                <span class="mt-2 block text-sm leading-5 text-zinc-700">
                   {preview.title}
                 </span>
               </a>
@@ -155,10 +150,10 @@ const photoPreviews = photoSections.map((section) => ({
 
       <section
         id="contact"
-        class="grid gap-5 sm:grid-cols-[144px_1fr]"
+        class="grid gap-4 sm:grid-cols-[144px_1fr] sm:gap-6"
         aria-labelledby="contact-title"
       >
-        <h2 id="contact-title" class="text-sm font-medium text-muted">
+        <h2 id="contact-title" class="text-sm font-medium leading-8 text-muted">
           Elsewhere
         </h2>
         <div class="flex flex-wrap gap-2">
