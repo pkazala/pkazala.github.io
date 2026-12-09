@@ -2,6 +2,9 @@
 const defaultTheme = require("tailwindcss/defaultTheme");
 
 module.exports = {
+  // Hover styles only on devices that can hover, so taps never leave
+  // links stuck in their hover state on phones.
+  future: { hoverOnlyWhenSupported: true },
   content: ["./src/**/*.{astro,html,js,jsx,md,mdx,svelte,ts,tsx,vue}"],
   theme: {
     extend: {
