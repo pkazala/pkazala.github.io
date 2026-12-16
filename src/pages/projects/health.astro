@@ -1,0 +1,811 @@
+---
+import Layout from "../../layouts/Layout.astro";
+
+// Case study for the Health iPhone app. Page chrome uses the site's own
+// palette (paper, ink, muted) and stays light-only like the rest of the site.
+// App colours (score bands, sleep stages, sports) appear only inside the demos.
+
+const shot = (name: string) => `/projects/health/${name}.webp`;
+
+// Screen reel: an auto-playing loop of real app screens. It stands in for a
+// screen recording until one is captured on the simulator.
+const reel = [
+  { id: "today-light", caption: "Today" },
+  { id: "sleep-stages-light", caption: "Sleep stages" },
+  { id: "recovery-light", caption: "Recovery" },
+  { id: "activity-light", caption: "Activity" },
+  { id: "padel-light", caption: "Evening padel" },
+  { id: "age-light", caption: "Healthspan age" },
+];
+
+// Demo night for the hypnogram, in minutes from 23:41 (447 in total).
+const night = 447;
+const stageRow = { awake: 0, rem: 1, core: 2, deep: 3 } as const;
+type Stage = keyof typeof stageRow;
+const hypnogram: [Stage, number, number][] = [
+  ["core", 0, 18], ["deep", 18, 52], ["core", 52, 82], ["rem", 82, 96],
+  ["core", 96, 128], ["deep", 128, 160], ["core", 160, 196], ["rem", 196, 218],
+  ["awake", 218, 224], ["core", 224, 256], ["deep", 256, 276], ["core", 276, 302],
+  ["rem", 302, 334], ["core", 334, 362], ["deep", 362, 371], ["core", 371, 392],
+  ["awake", 392, 397], ["rem", 397, 436], ["awake", 436, 447],
+];
+const stages = [
+  { id: "deep", label: "Deep", total: "1h 25m" },
+  { id: "core", label: "Core", total: "3h 50m" },
+  { id: "rem", label: "REM", total: "1h 54m" },
+  { id: "awake", label: "Awake", total: "18m" },
+];
+
+const tokens = [
+  ["good", "fair", "low", "accent"],
+  ["deep", "rem", "awake", "run"],
+];
+
+const tile =
+  "relative flex min-w-0 flex-col gap-1.5 overflow-hidden rounded-3xl border border-ink/10 bg-white p-6 sm:p-7";
+const tag = "text-sm font-medium text-muted";
+const tileTitle = "text-xl font-semibold leading-tight tracking-[-0.015em]";
+const tileBody = "text-[15px] leading-relaxed text-muted";
+const pill =
+  "h-8 rounded-full border border-ink/10 bg-white/60 px-3 text-sm font-medium tabular-nums text-zinc-700 transition-[background-color,border-color,transform] duration-150 ease-out active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/20 focus-visible:ring-offset-2 [@media(hover:hover)_and_(pointer:fine)]:hover:border-ink/20 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white";
+---
+
+<Layout
+  title="Health"
+  description="Health, an iPhone app for my Fitbit Air: design and engineering case study."
+>
+  <main class="pb-20 sm:pb-24">
+    <section class="pt-14 sm:pt-20" aria-labelledby="health-title">
+      <h1
+        id="health-title"
+        class="rise text-[clamp(64px,14vw,120px)] font-extrabold leading-[0.9] tracking-[-0.055em]"
+      >
+        Health<span class="text-zinc-400">.</span>
+      </h1>
+      <p
+        class="rise d1 mt-6 max-w-[40ch] text-[19px] leading-[1.55] text-zinc-700 sm:text-[21px]"
+      >
+        An iPhone app for my Fitbit Air. <strong class="font-medium text-ink"
+          >One glance in the morning</strong
+        > tells me how I slept, how recovered I am, and whether my body is fighting
+        something.
+      </p>
+    </section>
+
+    <!-- Everything below breaks out of the 680px text column to a wider canvas. -->
+    <div class="breakout">
+      <div
+        class="rise d2 relative mt-14 flex flex-col items-center overflow-hidden rounded-[28px] border border-ink/10 bg-zinc-100 px-6 pb-8 pt-14"
+      >
+        <div
+          class="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_55%_at_50%_30%,#fff_0%,rgba(255,255,255,0)_70%)]"
+          aria-hidden="true"
+        >
+        </div>
+        <div class="relative flex items-end gap-7">
+          <div class="phone side max-[900px]:hidden" aria-hidden="true">
+            <div class="screen">
+              <img src={shot("sleep-light")} alt="" width="640" height="1391" loading="lazy" decoding="async" />
+            </div>
+          </div>
+
+          <div class="reel main" data-reel>
+            <div class="phone">
+              <div class="screen">
+                {
+                  reel.map((item, index) => (
+                    <div class="frame" data-on={index === 0 ? "" : undefined}>
+                      <img
+                        src={shot(item.id)}
+                        alt={`${item.caption} screen`}
+                        width="640"
+                        height="1391"
+                        loading={index === 0 ? "eager" : "lazy"}
+                        decoding="async"
+                      />
+                    </div>
+                  ))
+                }
+              </div>
+            </div>
+            <div class="reel-ui">
+              <div class="flex flex-1 gap-1">
+                {
+                  reel.map((item) => (
+                    <button
+                      class="seg"
+                      type="button"
+                      aria-label={`Show ${item.caption}`}
+                    >
+                      <span></span>
+                    </button>
+                  ))
+                }
+              </div>
+              <button
+                class="reel-btn grid size-7 flex-none place-items-center rounded-full border border-ink/10 bg-white/70 text-ink transition-transform duration-150 ease-out active:scale-[0.94]"
+                type="button"
+                aria-label="Pause"
+              >
+                <svg class="pause size-3" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
+                  <rect x="2" y="1.5" width="2.6" height="9" rx="1"></rect>
+                  <rect x="7.4" y="1.5" width="2.6" height="9" rx="1"></rect>
+                </svg>
+                <svg class="play size-3" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
+                  <path d="M3 1.8v8.4a.6.6 0 0 0 .9.5l6.6-4.2a.6.6 0 0 0 0-1L3.9 1.3a.6.6 0 0 0-.9.5z"></path>
+                </svg>
+              </button>
+            </div>
+            <div class="reel-cap mt-1 min-h-[21px] text-[13px] text-muted" aria-live="polite">
+              {reel[0].caption}
+            </div>
+          </div>
+
+          <div class="phone side max-[900px]:hidden" aria-hidden="true">
+            <div class="screen">
+              <img src={shot("recovery-light")} alt="" width="640" height="1391" loading="lazy" decoding="async" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <dl class="mt-6 flex flex-wrap gap-x-7 gap-y-2 text-sm text-muted">
+        <div class="flex gap-1.5"><dt class="font-medium text-ink">Role</dt><dd>Design, product, engineering</dd></div>
+        <div class="flex gap-1.5"><dt class="font-medium text-ink">Stack</dt><dd>SwiftUI, Node, OpenAPI</dd></div>
+        <div class="flex gap-1.5"><dt class="font-medium text-ink">Data</dt><dd>Google Health API</dd></div>
+        <div class="flex gap-1.5"><dt class="font-medium text-ink">When</dt><dd>November 2026</dd></div>
+      </dl>
+
+      <section
+        class="grid grid-cols-2 gap-4 pt-[72px] min-[901px]:grid-cols-6 min-[901px]:pt-24"
+        aria-label="Design and engineering"
+      >
+        <article class:list={[tile, "col-span-2 gap-7 min-[901px]:col-span-6"]}>
+          <div>
+            <div class={tag}>The goal</div>
+            <h2 class="mt-1.5 max-w-[34ch] text-balance text-[clamp(24px,2.6vw,30px)] font-semibold leading-tight tracking-[-0.025em]">
+              Answer "push or rest?" before getting out of bed, with numbers I can
+              trust on every screen.
+            </h2>
+          </div>
+          <div class="grid gap-6 sm:grid-cols-3">
+            <div>
+              <h3 class="text-[15px] font-semibold">One glance</h3>
+              <p class="mt-1 text-[15px] text-muted">Two score tiles whose colour is the answer. Details are one tap away.</p>
+            </div>
+            <div>
+              <h3 class="text-[15px] font-semibold">Logic on the server</h3>
+              <p class="mt-1 text-[15px] text-muted">A small server at home computes scores, baselines and warnings once, so every screen shows the same numbers.</p>
+            </div>
+            <div>
+              <h3 class="text-[15px] font-semibold">Never a blank screen</h3>
+              <p class="mt-1 text-[15px] text-muted">Opens from a 90-day cache, then syncs. Offline shows a quiet "synced 3h ago".</p>
+            </div>
+          </div>
+        </article>
+
+        <article class:list={[tile, "col-span-2"]} data-ring>
+          <div class={tag}>Score bands</div>
+          <h3 class={tileTitle}>Colour is the answer</h3>
+          <div class="mt-3.5 flex items-center gap-5">
+            <svg class="score-ring size-[104px] flex-none" viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="track" cx="60" cy="60" r="48"></circle>
+              <circle class="val" cx="60" cy="60" r="48" stroke-dasharray="301.6" stroke-dashoffset="301.6"></circle>
+            </svg>
+            <div>
+              <div class="ring-num text-5xl font-extrabold leading-none tracking-[-0.04em] tabular-nums" aria-live="polite">78</div>
+              <div class="ring-band mt-1.5 text-[15px] font-semibold">Good</div>
+            </div>
+          </div>
+          <div class="mt-auto flex flex-wrap gap-1.5 pt-4" role="group" aria-label="Try a sleep score">
+            {
+              [91, 78, 64, 48].map((value) => (
+                <button class={pill} type="button" data-v={value} aria-pressed={value === 78 ? "true" : "false"}>
+                  {value}
+                </button>
+              ))
+            }
+          </div>
+        </article>
+
+        <article class:list={[tile, "col-span-2 min-[901px]:col-span-4"]}>
+          <div class={tag}>Sleep stages</div>
+          <h3 class={tileTitle}>Last night, 23:41 to 07:08</h3>
+          <div
+            class="relative mt-[18px] grid grid-rows-[repeat(4,22px)] gap-1.5"
+            role="img"
+            aria-label="Hypnogram: deep 1h 25m, core 3h 50m, REM 1h 54m, awake 18m"
+          >
+            {
+              ["Awake", "REM", "Core", "Deep"].map((label) => (
+                <div class="relative border-t border-dashed border-ink/15">
+                  <span class="absolute -top-[9px] left-0 bg-white pr-1.5 text-[11px] font-medium text-muted">
+                    {label}
+                  </span>
+                </div>
+              ))
+            }
+            <div class="absolute inset-y-0 left-11 right-0" aria-hidden="true">
+              {
+                hypnogram.map(([stage, from, to]) => (
+                  <div
+                    class="hyp-seg absolute h-4 rounded-[5px]"
+                    style={`--c: var(--${stage}); left: ${(from / night) * 100}%; width: calc(${((to - from) / night) * 100}% - 2px); top: ${stageRow[stage] * 28 - 8}px`}
+                  />
+                ))
+              }
+            </div>
+          </div>
+          <div class="mt-2 flex justify-between pl-11 font-mono text-[11px] text-muted" aria-hidden="true">
+            <span>23:41</span><span>02:10</span><span>04:39</span><span>07:08</span>
+          </div>
+          <div class="mt-3.5 flex flex-wrap gap-3.5 text-[13px] text-zinc-700">
+            {
+              stages.map((stage) => (
+                <span class="inline-flex items-center gap-1.5">
+                  <i class="dot" style={`--c: var(--${stage.id})`} />
+                  {stage.label} <b class="font-semibold tabular-nums text-ink">{stage.total}</b>
+                </span>
+              ))
+            }
+          </div>
+        </article>
+
+        <article class:list={[tile, "col-span-2"]}>
+          <div class={tag}>Dark mode</div>
+          <h3 class={tileTitle}>Both themes in v1</h3>
+          <p class={tileBody}>Drag to compare. Shadows drop to zero in dark; tints deepen instead.</p>
+          <div class="compare" data-compare>
+            <img src={shot("today-dark")} alt="Today screen in dark mode" width="640" height="1391" loading="lazy" decoding="async" />
+            <img class="top" src={shot("today-light")} alt="Today screen in light mode" width="640" height="1391" loading="lazy" decoding="async" />
+            <div class="handle" aria-hidden="true"></div>
+            <input type="range" min="0" max="100" value="50" aria-label="Compare light and dark" />
+          </div>
+          <div class="mx-auto mt-2.5 flex w-full max-w-[300px] justify-between text-[13px] text-muted">
+            <span>Light</span><span>Dark</span>
+          </div>
+        </article>
+
+        <article class:list={[tile, "col-span-2"]} data-checkin>
+          <div class={tag}>Check-in</div>
+          <h3 class={tileTitle}>How do you feel?</h3>
+          <p class={tileBody}>Also answerable from the 08:00 notification, without opening the app.</p>
+          <div class="mt-4 flex gap-2" role="group" aria-label="How do you feel, 1 to 5">
+            {
+              [1, 2, 3, 4, 5].map((value) => (
+                <button
+                  class="h-14 flex-1 rounded-[14px] bg-zinc-100 text-[22px] font-bold tabular-nums text-ink transition-[background-color,transform] duration-150 ease-out active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/20 focus-visible:ring-offset-2 aria-pressed:bg-ink aria-pressed:text-white"
+                  type="button"
+                  aria-pressed="false"
+                >
+                  {value}
+                </button>
+              ))
+            }
+          </div>
+          <div class="mt-2 flex justify-between text-[13px] text-muted"><span>Awful</span><span>Great</span></div>
+          <div class="checkin-out mt-2.5 min-h-[22px] text-sm text-zinc-700" aria-live="polite">Usually 4</div>
+        </article>
+
+        <article class:list={[tile, "col-span-2"]}>
+          <div class={tag}>Design tokens</div>
+          <h3 class={tileTitle}>One file, two platforms</h3>
+          {
+            tokens.map((row) => (
+              <div class="mt-3 flex flex-wrap gap-2">
+                {row.map((token) => (
+                  <div class="grid gap-1.5">
+                    <i class="swatch" style={`--c: var(--${token === "accent" ? "core" : token})`} />
+                    <span class="font-mono text-[11px] text-muted">{token}</span>
+                  </div>
+                ))}
+              </div>
+            ))
+          }
+          <p class:list={[tileBody, "mt-3"]}>The server sends a level; the token picks the colour. No thresholds on the phone.</p>
+          <div class="mt-auto flex flex-wrap items-center gap-2 pt-4 font-mono text-xs">
+            <span class="rounded-lg bg-zinc-100 px-2 py-1">tokens.json</span>
+            <span class="text-muted" aria-hidden="true">→</span>
+            <span class="rounded-lg bg-zinc-100 px-2 py-1">Tokens.swift</span>
+            <span class="rounded-lg bg-zinc-100 px-2 py-1">tokens.css</span>
+          </div>
+        </article>
+
+        <article class:list={[tile, "col-span-2 min-[901px]:col-span-3"]}>
+          <div class={tag}>Illness watch</div>
+          <h3 class={tileTitle}>Warnings only when they matter</h3>
+          <p class={tileBody}>Resting HR, HRV, breathing and skin temperature against a 60-day baseline. Four signals off for two nights raises one calm card.</p>
+          <div class="crop -mx-6 -mb-6 mt-4 sm:-mx-7 sm:-mb-7">
+            <img class="-mt-[27%]" src={shot("today-illness-light")} alt="Illness watch card: your body may be fighting something" width="640" height="1391" loading="lazy" decoding="async" />
+          </div>
+        </article>
+
+        <article class:list={[tile, "col-span-2 min-[901px]:col-span-3"]}>
+          <div class={tag}>Activity</div>
+          <h3 class={tileTitle}>Sessions that explain the night after</h3>
+          <p class={tileBody}>Detected automatically, relabelled in one tap, and linked to the next night's sleep and recovery.</p>
+          <div class="mt-3 flex flex-wrap gap-1.5">
+            {
+              [
+                ["run", "Run · 11.8 strain"],
+                ["hike", "Hike · 12.4"],
+                ["padel", "Padel · 13.1"],
+              ].map(([sport, label]) => (
+                <span class="inline-flex h-7 items-center gap-1.5 rounded-full border border-ink/10 bg-white/60 px-3 text-[13px] font-medium text-zinc-700">
+                  <i class="dot" style={`--c: var(--${sport})`} />
+                  {label}
+                </span>
+              ))
+            }
+          </div>
+          <div class="crop -mx-6 -mb-6 mt-4 sm:-mx-7 sm:-mb-7">
+            <img class="-mt-[30%]" src={shot("insight-light")} alt="Padel and you: after padel, HRV is usually 6% lower" width="640" height="1391" loading="lazy" decoding="async" />
+          </div>
+        </article>
+
+        <article class:list={[tile, "col-span-2 min-[901px]:col-span-6"]}>
+          <div class={tag}>How it's built</div>
+          <h3 class={tileTitle}>One server, thin clients</h3>
+          <div class="mt-4 flex flex-wrap items-center gap-2.5 text-sm">
+            <span class="rounded-xl border border-ink/10 bg-paper px-3 py-2"><b class="block font-semibold">Google Health API</b><small class="text-xs text-muted">OAuth, server only</small></span>
+            <span class="text-zinc-400" aria-hidden="true">→</span>
+            <span class="rounded-xl border border-ink/10 bg-paper px-3 py-2"><b class="block font-semibold">Server on a Mac mini</b><small class="text-xs text-muted">/api/v1 · scores, baselines, illness, healthspan</small></span>
+            <span class="text-zinc-400" aria-hidden="true">→</span>
+            <span class="rounded-xl border border-ink/10 bg-paper px-3 py-2"><b class="block font-semibold">iPhone app</b><small class="text-xs text-muted">SwiftUI, over Tailscale</small></span>
+          </div>
+          <div class="mt-3.5 grid gap-x-8 gap-y-3 sm:grid-cols-2">
+            {
+              [
+                ["Contract first", "Every endpoint starts in OpenAPI. The Swift client is generated at build time and a contract test checks the server."],
+                ["One request for Today", "A screen endpoint returns everything the first paint needs."],
+                ["Built for a free Apple ID", "The app needs reinstalling weekly, so models ship from the server instead of the phone."],
+                ["Motion with a job", "A spring with no bounce, numbers that roll, a selection haptic while scrubbing charts."],
+              ].map(([title, body]) => (
+                <div class="border-t border-ink/10 pt-3.5">
+                  <h4 class="text-[15px] font-semibold">{title}</h4>
+                  <p class:list={[tileBody, "mt-1"]}>{body}</p>
+                </div>
+              ))
+            }
+          </div>
+        </article>
+      </section>
+
+      <footer class="flex flex-wrap items-center justify-between gap-4 pt-16 text-sm text-muted">
+        <span>Health · built November 2026</span>
+        <a
+          class="inline-flex h-8 items-center rounded-full border border-ink/10 bg-white/60 px-3 font-medium text-zinc-700 transition-[background-color,border-color,transform] duration-150 ease-out hover:border-ink/20 hover:bg-white active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/20 focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
+          href="/"
+        >
+          Back to the homepage
+        </a>
+      </footer>
+    </div>
+  </main>
+</Layout>
+
+<style>
+  /* App colours, used only inside the demos. */
+  main {
+    --good: #34c759;
+    --good-text: #227a3d;
+    --fair: #ffb020;
+    --fair-text: #985900;
+    --low: #ff453a;
+    --low-text: #d70015;
+    --deep: #3b38ae;
+    --core: #3478f6;
+    --rem: #5bc4f2;
+    --awake: #ff8a65;
+    --run: #5e5ce6;
+    --hike: #1a97aa;
+    --padel: #f07447;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  /* Widen past the 680px text column, centred on the page. */
+  .breakout {
+    position: relative;
+    left: 50%;
+    width: min(100vw - 32px, 1080px);
+    transform: translateX(-50%);
+  }
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 99px;
+    background: var(--c);
+  }
+  .swatch {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--c);
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.06) inset;
+  }
+  .hyp-seg {
+    background: var(--c);
+  }
+
+  /* Phone frame */
+  .phone {
+    position: relative;
+    flex: none;
+    width: var(--pw, 270px);
+    max-width: 100%;
+    aspect-ratio: 640 / 1391;
+    border-radius: calc(var(--pw, 270px) * 0.16);
+    padding: calc(var(--pw, 270px) * 0.032);
+    background: #1b1b1d;
+    box-shadow:
+      0 0 0 1px #3a3a3e inset,
+      0 40px 80px -28px rgb(23 23 23 / 0.32),
+      0 12px 24px -12px rgb(23 23 23 / 0.18);
+  }
+  .side {
+    --pw: 200px;
+  }
+  .main {
+    --pw: 270px;
+  }
+  .screen {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border-radius: calc(var(--pw, 270px) * 0.13);
+    background: #fafafb;
+  }
+  .screen img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+  }
+
+  /* Reel: the incoming screen fades in over the outgoing one, which stays
+     opaque underneath, so the two never show through each other. */
+  .frame {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+  }
+  .frame[data-prev] {
+    opacity: 1;
+    z-index: 0;
+  }
+  .frame[data-on] {
+    opacity: 1;
+    z-index: 1;
+    transition: opacity 420ms var(--ease-out);
+  }
+  .reel-ui,
+  .reel-cap {
+    position: relative;
+    width: var(--pw);
+    max-width: 100%;
+  }
+  .reel-ui {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 18px;
+  }
+  .seg {
+    flex: 1;
+    height: 22px;
+    padding: 9px 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  .seg span {
+    display: block;
+    height: 3px;
+    overflow: hidden;
+    border-radius: 3px;
+    background: rgb(23 23 23 / 0.16);
+  }
+  .seg span::after {
+    content: "";
+    display: block;
+    height: 100%;
+    background: #171717;
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  .seg[data-done] span::after {
+    transform: scaleX(1);
+  }
+  .seg[data-on] span::after {
+    animation: fill var(--dur, 2800ms) linear forwards;
+  }
+  .reel[data-paused] .seg[data-on] span::after {
+    animation-play-state: paused;
+  }
+  .reel .play,
+  .reel[data-paused] .pause {
+    display: none;
+  }
+  .reel[data-paused] .play {
+    display: block;
+  }
+  @keyframes fill {
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  /* Score ring */
+  .score-ring circle {
+    fill: none;
+    stroke-width: 11;
+  }
+  .score-ring .track {
+    stroke: #f4f4f5;
+  }
+  .score-ring .val {
+    stroke: var(--rc, var(--good));
+    stroke-linecap: round;
+    transform: rotate(-90deg);
+    transform-origin: 50% 50%;
+    transition:
+      stroke-dashoffset 600ms var(--ease-out),
+      stroke 200ms ease;
+  }
+  .ring-band {
+    color: var(--rt, var(--good-text));
+  }
+
+  /* Light/dark compare */
+  .compare {
+    position: relative;
+    width: 100%;
+    max-width: 300px;
+    margin: 14px auto 0;
+    aspect-ratio: 640 / 796;
+    overflow: hidden;
+    border-radius: 20px;
+    background: #f4f4f5;
+    user-select: none;
+  }
+  .compare img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: auto;
+    pointer-events: none;
+  }
+  .compare .top {
+    clip-path: inset(0 calc(100% - var(--x, 50%)) 0 0);
+  }
+  .compare .handle {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--x, 50%);
+    width: 2px;
+    margin-left: -1px;
+    background: #fff;
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.15);
+    pointer-events: none;
+  }
+  .compare .handle::after {
+    content: "⟷";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: grid;
+    width: 32px;
+    height: 32px;
+    place-items: center;
+    border-radius: 99px;
+    background: #fff;
+    color: #171717;
+    font-size: 15px;
+    box-shadow: 0 4px 12px rgb(0 0 0 / 0.2);
+    transform: translate(-50%, -50%);
+  }
+  .compare input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: ew-resize;
+  }
+  .compare:has(input:focus-visible) {
+    outline: 2px solid rgb(23 23 23 / 0.25);
+    outline-offset: 3px;
+  }
+
+  /* Cropped screenshot at the foot of a tile */
+  .crop {
+    height: 260px;
+    overflow: hidden;
+    border-top: 1px solid rgb(23 23 23 / 0.1);
+    background: #f4f4f5;
+  }
+  .crop img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* Entrance */
+  .rise {
+    animation: rise 600ms var(--ease-out) both;
+  }
+  .rise.d1 {
+    animation-delay: 70ms;
+  }
+  .rise.d2 {
+    animation-delay: 150ms;
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+  @keyframes fadein {
+    from {
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rise {
+      animation: fadein 300ms ease both;
+    }
+    .frame[data-on] {
+      transition-duration: 200ms;
+    }
+  }
+</style>
+
+<script>
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Screen reel
+  document.querySelectorAll<HTMLElement>("[data-reel]").forEach((reel) => {
+    const duration = 2800;
+    const frames = [...reel.querySelectorAll<HTMLElement>(".frame")];
+    const segs = [...reel.querySelectorAll<HTMLElement>(".seg")];
+    const caption = reel.querySelector<HTMLElement>(".reel-cap")!;
+    const button = reel.querySelector<HTMLButtonElement>(".reel-btn")!;
+    const captions = segs.map((seg) =>
+      (seg.getAttribute("aria-label") ?? "").replace(/^Show /, ""),
+    );
+    let index = 0;
+    let timer: number | undefined;
+    let paused = reduce;
+    let startedAt = 0;
+    let remaining = duration;
+    reel.style.setProperty("--dur", `${duration}ms`);
+
+    const syncButton = () => {
+      button.setAttribute("aria-label", paused ? "Play" : "Pause");
+      reel.toggleAttribute("data-paused", paused);
+    };
+    const schedule = (ms: number) => {
+      clearTimeout(timer);
+      if (paused) return;
+      startedAt = performance.now();
+      remaining = ms;
+      timer = window.setTimeout(() => show((index + 1) % frames.length), ms);
+    };
+    const show = (next: number) => {
+      if (next !== index) {
+        frames.forEach((frame) => frame.removeAttribute("data-prev"));
+        frames[index].removeAttribute("data-on");
+        frames[index].setAttribute("data-prev", "");
+        index = next;
+        frames[index].setAttribute("data-on", "");
+      }
+      segs.forEach((seg, i) => {
+        seg.removeAttribute("data-on");
+        seg.toggleAttribute("data-done", i < index);
+      });
+      void segs[index].offsetWidth; // restart the progress animation
+      segs[index].setAttribute("data-on", "");
+      caption.textContent = captions[index];
+      schedule(duration);
+    };
+
+    segs.forEach((seg, i) => seg.addEventListener("click", () => show(i)));
+    button.addEventListener("click", () => {
+      paused = !paused;
+      syncButton();
+      if (paused) {
+        clearTimeout(timer);
+        remaining -= performance.now() - startedAt;
+      } else {
+        schedule(Math.max(200, remaining));
+      }
+    });
+    // Don't advance while the reel is off screen.
+    new IntersectionObserver(([entry]) => {
+      if (paused) return;
+      if (entry.isIntersecting) schedule(Math.max(200, remaining));
+      else {
+        clearTimeout(timer);
+        remaining -= performance.now() - startedAt;
+      }
+    }).observe(reel);
+
+    syncButton();
+    show(0);
+  });
+
+  // Score ring: band and colour follow the server's sleep bands
+  // (Optimal 85+, Good 70+, Fair 60+, Poor).
+  const ring = document.querySelector<HTMLElement>("[data-ring]");
+  if (ring) {
+    const circumference = 301.6;
+    const value = ring.querySelector<SVGCircleElement>(".val")!;
+    const number = ring.querySelector<HTMLElement>(".ring-num")!;
+    const band = ring.querySelector<HTMLElement>(".ring-band")!;
+    let current = 0;
+    let frame = 0;
+    const level = (v: number) =>
+      v >= 85
+        ? ["Optimal", "var(--good)", "var(--good-text)"]
+        : v >= 70
+          ? ["Good", "var(--good)", "var(--good-text)"]
+          : v >= 60
+            ? ["Fair", "var(--fair)", "var(--fair-text)"]
+            : ["Poor", "var(--low)", "var(--low-text)"];
+    const setScore = (v: number) => {
+      const [label, colour, textColour] = level(v);
+      ring.style.setProperty("--rc", colour);
+      ring.style.setProperty("--rt", textColour);
+      band.textContent = label;
+      value.style.strokeDashoffset = String(circumference * (1 - v / 100));
+      cancelAnimationFrame(frame);
+      const from = current;
+      const start = performance.now();
+      const length = reduce ? 1 : 600;
+      const step = (now: number) => {
+        const p = Math.min(1, (now - start) / length);
+        current = Math.round(from + (v - from) * (1 - Math.pow(1 - p, 4)));
+        number.textContent = String(current);
+        if (p < 1) frame = requestAnimationFrame(step);
+      };
+      frame = requestAnimationFrame(step);
+    };
+    const pills = [...ring.querySelectorAll<HTMLButtonElement>("button")];
+    pills.forEach((pill) =>
+      pill.addEventListener("click", () => {
+        pills.forEach((p) => p.setAttribute("aria-pressed", String(p === pill)));
+        setScore(Number(pill.dataset.v));
+      }),
+    );
+    requestAnimationFrame(() => setScore(78));
+  }
+
+  // Light/dark compare
+  document.querySelectorAll<HTMLElement>("[data-compare]").forEach((compare) => {
+    const range = compare.querySelector<HTMLInputElement>("input")!;
+    range.addEventListener("input", () =>
+      compare.style.setProperty("--x", `${range.value}%`),
+    );
+  });
+
+  // Check-in
+  const checkin = document.querySelector<HTMLElement>("[data-checkin]");
+  if (checkin) {
+    const out = checkin.querySelector<HTMLElement>(".checkin-out")!;
+    const words = ["awful", "not great", "okay", "good", "great"];
+    const buttons = [...checkin.querySelectorAll<HTMLButtonElement>("button")];
+    buttons.forEach((button, i) =>
+      button.addEventListener("click", () => {
+        buttons.forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
+        out.textContent = `Saved: ${i + 1}, ${words[i]}. Usually 4.`;
+      }),
+    );
+  }
+</script>
