@@ -102,7 +102,6 @@ const pill =
 ---
 
 <Layout
-  wide
   title="Health"
   description="Health, an iPhone app for my Fitbit Air: design and engineering case study."
 >
@@ -123,6 +122,7 @@ const pill =
         something.
       </p>
 
+      <div class="breakout">
       <div class="banner rise d2">
         <div class="banner-row">
           <div class="phone side" aria-hidden="true">
@@ -193,8 +193,10 @@ const pill =
           ))
         }
       </dl>
+      </div>
     </section>
 
+    <div class="breakout">
     <section
       class="grid grid-cols-2 gap-4 pt-[72px] lg:grid-cols-6 lg:pt-24"
       aria-label="Design and engineering"
@@ -468,6 +470,7 @@ const pill =
         Back to the homepage
       </a>
     </footer>
+    </div>
   </main>
 </Layout>
 
@@ -491,6 +494,12 @@ const pill =
     --line-2: rgba(23, 23, 23, 0.16);
     --wash: #f4f4f5;
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  /* The title sits in the site's usual 680px column; the banner and grid widen to 1080px around it. */
+  .breakout {
+    --breakout: min(100vw - 32px, 1080px);
+    margin-inline: calc((100% - var(--breakout)) / 2);
   }
 
   /* Banner with an auto-playing reel of real app screens. */
@@ -611,7 +620,8 @@ const pill =
   .seg[data-on] span::after {
     animation: fill var(--dur) linear forwards;
   }
-  .reel[data-paused] .seg[data-on] span::after {
+  .reel[data-paused] .seg[data-on] span::after,
+  .reel[data-held] .seg[data-on] span::after {
     animation-play-state: paused;
   }
   @keyframes fill {
@@ -876,7 +886,7 @@ const pill =
     };
     const schedule = (ms: number) => {
       clearTimeout(timer);
-      if (paused) return;
+      if (paused || reel.hasAttribute("data-held")) return;
       started = performance.now();
       left = ms;
       timer = window.setTimeout(() => show((i + 1) % frames.length), ms);
@@ -910,11 +920,19 @@ const pill =
         schedule(Math.max(200, left));
       }
     });
-    // Pause while the tab is hidden so the reel doesn't race ahead.
-    document.addEventListener("visibilitychange", () => {
-      if (document.hidden) clearTimeout(timer);
-      else if (!paused) schedule(DUR);
-    });
+    // Hold the reel while it's off screen or the tab is hidden, so it doesn't race ahead.
+    let visible = true;
+    const hold = () => !visible || document.hidden;
+    const syncHold = () => {
+      reel.toggleAttribute("data-held", hold());
+      if (hold()) clearTimeout(timer);
+      else if (!paused) show(i);
+    };
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      syncHold();
+    }).observe(reel);
+    document.addEventListener("visibilitychange", syncHold);
     syncButton();
     show(0);
   });
