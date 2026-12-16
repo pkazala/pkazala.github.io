@@ -98,7 +98,7 @@ const tag = "text-sm font-medium text-muted";
 const tileTitle = "text-xl font-semibold leading-tight tracking-[-0.015em] text-balance";
 const tileBody = "text-[15px] leading-6 text-muted";
 const pill =
-  "h-8 rounded-full border border-ink/10 bg-white/60 px-3 text-sm font-medium tabular-nums text-zinc-700 transition-[background-color,border-color,transform] duration-150 ease-out active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:border-ink/20 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white";
+  "h-8 rounded-full border border-ink/10 bg-white/60 px-3 text-sm font-medium tabular-nums text-zinc-700 transition-[background-color,border-color,color,transform] duration-150 ease-out active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:border-ink/20 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white";
 ---
 
 <Layout
@@ -342,7 +342,7 @@ const pill =
               <button
                 type="button"
                 aria-pressed="false"
-                class="h-14 flex-1 rounded-[14px] bg-zinc-100 text-[22px] font-bold tabular-nums text-ink transition-[transform,background-color] duration-150 ease-out active:scale-95 aria-pressed:bg-ink aria-pressed:text-white"
+                class="h-14 flex-1 rounded-[14px] bg-zinc-100 text-[22px] font-bold tabular-nums text-ink transition-[transform,background-color,color] duration-150 ease-out active:scale-95 aria-pressed:bg-ink aria-pressed:text-white"
               >
                 {n}
               </button>
@@ -954,11 +954,14 @@ const pill =
           : v >= 60
             ? ["Fair", "var(--fair)", "var(--fair-text)"]
             : ["Poor", "var(--low)", "var(--low-text)"];
-    const setScore = (v: number) => {
+    // The band label and colour follow the number as it rolls, so they never disagree.
+    const paintBand = (v: number) => {
       const [label, colour, text] = level(v);
       ring.style.setProperty("--rc", colour);
       ring.style.setProperty("--rt", text);
       band.textContent = label;
+    };
+    const setScore = (v: number) => {
       val.style.strokeDashoffset = String(C * (1 - v / 100));
       cancelAnimationFrame(raf);
       const from = current;
@@ -969,6 +972,7 @@ const pill =
         const e = 1 - Math.pow(1 - p, 4);
         current = Math.round(from + (v - from) * e);
         num.textContent = String(current);
+        paintBand(current);
         if (p < 1) raf = requestAnimationFrame(step);
       };
       raf = requestAnimationFrame(step);
