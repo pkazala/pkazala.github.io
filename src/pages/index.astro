@@ -99,6 +99,30 @@ const photoPreviews = photoSections.map((section) => ({
       }
 
       <section
+        id="projects"
+        class="grid gap-5 sm:grid-cols-[144px_1fr]"
+        aria-labelledby="projects-title"
+      >
+        <h2 id="projects-title" class="text-sm font-medium text-muted">
+          Projects
+        </h2>
+        <div class="space-y-5">
+          <a class="group block" href="/projects/health/">
+            <div class="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
+              <h3 class="font-medium text-ink group-hover:underline group-hover:underline-offset-4">
+                Health
+              </h3>
+              <span class="font-mono text-xs text-muted">iOS · 2026</span>
+            </div>
+            <p class="mt-1 text-sm leading-6 text-muted">
+              An iPhone app for my Fitbit Air: one glance in the morning says
+              how I slept and how recovered I am.
+            </p>
+          </a>
+        </div>
+      </section>
+
+      <section
         id="photos"
         class="grid gap-5 sm:grid-cols-[144px_1fr]"
         aria-labelledby="photos-title"
