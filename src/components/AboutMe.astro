@@ -1,0 +1,183 @@
+---
+import "@fontsource-variable/bricolage-grotesque/wght.css";
+import { aboutSentence, type AboutKeyword } from "../data/about";
+
+// Pair each keyword with the punctuation right after it, so a line never
+// starts with a lone comma.
+type Part =
+  | { kind: "text"; text: string }
+  | { kind: "keyword"; keyword: AboutKeyword; trailing: string; index: number };
+
+const segments = [...aboutSentence];
+const parts: Part[] = [];
+let keywordIndex = 0;
+for (let i = 0; i < segments.length; i++) {
+  const segment = segments[i];
+  if (typeof segment === "string") {
+    parts.push({ kind: "text", text: segment });
+    continue;
+  }
+  const next = segments[i + 1];
+  let trailing = "";
+  if (typeof next === "string") {
+    trailing = next.match(/^[,.;:!?]+/)?.[0] ?? "";
+    if (trailing) {
+      segments[i + 1] = next.slice(trailing.length);
+    }
+  }
+  parts.push({ kind: "keyword", keyword: segment, trailing, index: keywordIndex++ });
+}
+
+// Alternate a slight tilt so the cards feel like loose prints.
+const tilts = [-4, 3, -2, 4, -3];
+---
+
+<section
+  id="about-me"
+  class="space-y-4"
+  aria-labelledby="about-me-title"
+  data-about
+>
+  <h2 id="about-me-title" class="text-sm font-medium text-muted">About me</h2>
+  <p
+    class="font-display text-[34px] font-bold leading-[1.15] tracking-[-0.02em] text-zinc-500 sm:text-[44px] sm:leading-[1.12]"
+  >
+    {
+      parts.map((part) =>
+        part.kind === "text" ? (
+          part.text
+        ) : (
+          <span class="whitespace-nowrap">
+            <span
+              class="group/about relative inline-block"
+              data-about-item
+              style={`--tint: ${part.keyword.tint}; --tilt: ${tilts[part.index % tilts.length]}deg;`}
+            >
+              <button
+                type="button"
+                class="cursor-default rounded-md text-ink underline decoration-[color:color-mix(in_srgb,var(--tint)_45%,transparent)] decoration-[0.09em] underline-offset-[0.14em] outline-none transition-[text-decoration-color] duration-150 ease-out focus-visible:ring-2 focus-visible:ring-ink/20 focus-visible:ring-offset-4 focus-visible:ring-offset-paper group-data-[open]/about:decoration-[color:var(--tint)] [@media(hover:none)]:cursor-pointer"
+                aria-expanded="false"
+                aria-controls={`about-card-${part.keyword.id}`}
+                data-about-trigger
+              >
+                {part.keyword.label}
+              </button>
+              <span
+                class="pointer-events-none absolute bottom-full left-1/2 z-30 mb-3 block w-40 -translate-x-1/2 group-data-[side=bottom]/about:bottom-auto group-data-[side=bottom]/about:top-full group-data-[side=bottom]/about:mb-0 group-data-[side=bottom]/about:mt-3 sm:w-48"
+                data-about-anchor
+              >
+                <span
+                  id={`about-card-${part.keyword.id}`}
+                  class="invisible block origin-bottom rotate-[var(--tilt)] scale-[0.92] rounded-xl bg-white p-1.5 opacity-0 shadow-[0_1px_2px_rgba(24,24,27,0.06),0_18px_50px_rgba(24,24,27,0.16)] ring-1 ring-ink/10 transition-[opacity,transform,visibility] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-data-[side=bottom]/about:origin-top group-data-[open]/about:visible group-data-[open]/about:scale-100 group-data-[open]/about:opacity-100 group-data-[open]/about:duration-200 motion-reduce:scale-100"
+                  data-about-card
+                >
+                  {
+                    part.keyword.photo ? (
+                      <img
+                        class="block aspect-[4/5] w-full rounded-lg object-cover"
+                        src={part.keyword.photo.src}
+                        alt={part.keyword.photo.alt}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    ) : (
+                      <span
+                        class="flex aspect-[4/5] w-full flex-col items-center justify-center gap-1.5 rounded-lg text-center"
+                        style={`background: linear-gradient(160deg, color-mix(in srgb, var(--tint) 22%, white), color-mix(in srgb, var(--tint) 8%, white));`}
+                        role="img"
+                        aria-label={`Placeholder for a photo of Piotr ${part.keyword.label}`}
+                      >
+                        <span class="font-display text-lg font-bold leading-6 tracking-normal text-[color:var(--tint)]">
+                          {part.keyword.label}
+                        </span>
+                        <span class="font-mono text-[10px] font-normal uppercase tracking-normal text-ink/45">
+                          Photo soon
+                        </span>
+                      </span>
+                    )
+                  }
+                </span>
+              </span>
+            </span>{part.trailing}</span>
+        ),
+      )
+    }
+  </p>
+  <p class="text-sm text-muted">
+    <span class="[@media(hover:none)]:hidden">Hover</span><span
+      class="hidden [@media(hover:none)]:inline">Tap</span
+    > a highlighted word to see it in action.
+  </p>
+</section>
+
+<script>
+  const EDGE = 12;
+  const items = [...document.querySelectorAll<HTMLElement>("[data-about-item]")];
+  let lastPointerType = "mouse";
+
+  const close = (item: HTMLElement) => {
+    delete item.dataset.open;
+    item.querySelector("[data-about-trigger]")?.setAttribute("aria-expanded", "false");
+  };
+
+  const open = (item: HTMLElement) => {
+    items.forEach((other) => other !== item && close(other));
+
+    // Measure before showing: flip below if there is no room above, and nudge
+    // sideways so the card never leaves the viewport.
+    const anchor = item.querySelector<HTMLElement>("[data-about-anchor]");
+    if (anchor) {
+      anchor.style.translate = "";
+      delete item.dataset.side;
+      const rect = anchor.getBoundingClientRect();
+      if (rect.top < EDGE) item.dataset.side = "bottom";
+      const shift =
+        rect.left < EDGE
+          ? EDGE - rect.left
+          : rect.right > window.innerWidth - EDGE
+            ? window.innerWidth - EDGE - rect.right
+            : 0;
+      if (shift) anchor.style.translate = `${shift}px 0`;
+    }
+
+    item.dataset.open = "";
+    item.querySelector("[data-about-trigger]")?.setAttribute("aria-expanded", "true");
+  };
+
+  items.forEach((item) => {
+    const trigger = item.querySelector<HTMLButtonElement>("[data-about-trigger]");
+    if (!trigger) return;
+
+    item.addEventListener("pointerenter", (event) => {
+      if (event.pointerType === "mouse") open(item);
+    });
+    item.addEventListener("pointerleave", (event) => {
+      if (event.pointerType === "mouse") close(item);
+    });
+    trigger.addEventListener("pointerdown", (event) => {
+      lastPointerType = event.pointerType;
+    });
+    trigger.addEventListener("click", () => {
+      // Mouse users already see the card on hover; taps and keys toggle it.
+      if (lastPointerType === "mouse" && item.matches(":hover")) return;
+      if ("open" in item.dataset) close(item);
+      else open(item);
+    });
+    trigger.addEventListener("focus", () => {
+      if (trigger.matches(":focus-visible")) open(item);
+    });
+    trigger.addEventListener("blur", () => close(item));
+    trigger.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") close(item);
+    });
+  });
+
+  document.addEventListener("pointerdown", (event) => {
+    const target = event.target as Node | null;
+    items.forEach((item) => {
+      if (!target || !item.contains(target)) close(item);
+    });
+  });
+
+  window.addEventListener("scroll", () => items.forEach(close), { passive: true });
+</script>

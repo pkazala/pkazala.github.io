@@ -6,6 +6,13 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
+        display: [
+          "Bricolage Grotesque Variable",
+          "Inter",
+          "ui-sans-serif",
+          "system-ui",
+          ...defaultTheme.fontFamily.sans,
+        ],
         sans: [
           "Inter",
           "ui-sans-serif",
