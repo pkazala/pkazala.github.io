@@ -1,5 +1,6 @@
 ---
 import { getCollection } from "astro:content";
+import AboutMe from "../components/AboutMe.astro";
 import EuropeGlobe from "../components/EuropeGlobe.astro";
 import NowStatement from "../components/NowStatement.astro";
 import { photoSources, type PhotoCategory } from "../data/photos";
@@ -55,6 +56,8 @@ const photoPreviews = photoSections.map((section) => ({
     <EuropeGlobe />
 
     <div class="space-y-16 pb-14 pt-12 sm:space-y-20 sm:pb-20 sm:pt-16">
+      <AboutMe />
+
       {
         showBlog && (
       <section
